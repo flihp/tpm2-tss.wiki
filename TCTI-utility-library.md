@@ -1,0 +1,40 @@
+This is a proposal to add to the core TCTI specification:
+- Function symbols for TCTI functions (useful for FFI bindings)
+- A function to automate loading and initialization of available TCTI libraries from name / config strings
+- A function to automate unloading and finalizing previously allocated TCTIs
+
+# "proper" TCTI functions
+The existing tools provided allow for execution of TCTI functions either:
+- function invocation through pointers in the TCTI context structure
+- macros wrapping above use of function pointers
+
+These are hostile to integration via FFI bindings to higher level languages. Implementor of Rust bindings reported this issue. Similar experience had by implementations / integrations with python.
+
+We propose the addition of functions with the following prototypes:
+```
+TSS2_RC
+Tss2_Tcti_Util_Transmit (TSS2_TCTI_CONTEXT *context,
+                         size_t size,
+                         const uint8_t *command);
+TSS2_RC
+Tss2_Tcti_Util_Receive (TSS2_TCTI_CONTEXT *context,
+                        size_t *size,
+                        uint8_t *response,
+                        int32_t timeout);
+void
+Tss2_Tcti_Util_Finalize (TSS2_TCTI_CONTEXT **context);
+TSS2_RC
+Tss2_Tcti_Util_Cancel (TSS2_TCTI_CONTEXT *context);
+TSS2_RC
+Tss2_Tcti_Util_GetPollHandles (TSS2_TCTI_CONTEXT *context,
+                               TSS2_TCTI_POLL_HANDLE *handles,
+                               size_t *num_handles);
+TSS2_RC
+Tss2_Tcti_Util_SetLocality (TSS2_TCTI_CONTEXT *context,
+                            uint8_t locality);
+TSS2_RC
+Tss2_Tcti_Util_MakeSticky (TSS2_TCTI_CONTEXT *context,
+                           TPM2_HANDLE *handle,
+                           uint8_t sticky);
+```
+Implementations of these functions will likely be simple wrappers around the current TCTI macros. The specification may want to require these functions include the checks from the macros.
