@@ -37,12 +37,17 @@ Tss2_Tcti_Util_MakeSticky (TSS2_TCTI_CONTEXT *context,
                            TPM2_HANDLE *handle,
                            uint8_t sticky);
 ```
-My current mmplementation of these functions are simple wrappers around the current TCTI function invocation macros. This includes the sanity tests on various parameters from the macros that the specification may want to require.
+NOTE: The addition of `Util_' to the namespace is less than ideal. We cannot use the `Tss2_Tcti` namespace directly however as these identifiers are used for macros in `tss2_tcti.h`. I'm open to suggestions for alternative namespaces.
+
+My current implementation of these functions are simple wrappers around the current TCTI function invocation macros. This includes the sanity tests on various parameters from the macros that the specification may want to require.
 
 # Initialization
 Applications using the full set of TCTI features must currently implement the following in order to instantiate a TCTI context:
-- TCTI library discovery
-- initialization function discovery
+- discovery: TCTI library and initialization function
 - context allocation & initialization
 
 This creates not only duplicate effort (we already have 2 implementations) but could also create incompatibility in TCTI library discovery algorithms. We expect this to be most hazardous for OS vendors that may want to configure their TSS2 plumbing in a way that we haven't anticipated.
+
+The two tasks above can be automated in part or as a single function. The two options presented below are the most logical possibilities. The first includes both the discovery and the context allocation in a single function. The later omits the allocation and presents a context size discovery mechanism built on top of the underlying TCTI. We'll discuss the pros / cons of each approach.
+
+## one call
