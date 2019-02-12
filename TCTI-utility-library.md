@@ -59,8 +59,20 @@ Tss2_Tcti_Util_Init (const char *name,
 ```
 By providing a single function that wraps all details of TCTI discovery, instantiation and initialization we provide the most simple interface possible. This function takes the name of the TCTI, a configuration string, and a reference to a reference to a `TSS2_TCTI_CONTEXT` structure.
 ### Parameters
-- name: The name of the TCTI library. The resolution from `name` to library file follows the same rules as the underlying dynamic linker (dlopen on Linux, LoadLibrary on Windows) with one additional rule: A short name may be provided. It must be a substring of the recommended naming of TCTI libraries matching the pattern `libtss2-tcti-<name>.SO`.
+- name: The name of the TCTI library. The resolution from `name` to library file follows the same rules as the underlying dynamic linker (dlopen on Linux, LoadLibrary on Windows) with one additional rule: A short name may be provided. It must be a substring of the recommended naming of TCTI libraries matching the pattern `libtss2-tcti-<name>.SO`. Also consider allowing use of the string "default", requiring OS provide mechanism to resolve this to some platform default.
 - conf: The configuration string passed to the TCTI initialization function.
 - context: A `TSS2_TCTI_CONTEXT**` used to pass reference to allocated context back to the caller.
 
 ## Two Call / Caller Allocated
+If we do not want this library to allocate memory on behalf of the caller then we must provide a size parameter and wrap the size discovery protocol required for TCTI libraries. The function prototype would then be:
+```
+TSS2_RC
+Tss2_Tcti_Util_Init (const char *name,
+                     const char *conf,
+                     size_t *size,
+                     TSS2_TCTI_CONTEXT **context);
+```
+In this form a NULL value passed as the `context` parameter will cause the function to use the underlying TCTI library to determine the context structure size and pass this back to the caller through `size`.
+
+# Deallocation
+Required for either option. If Init does allocations, then Finalize function must deallocate memory and close dynamic library. If init does *not* do allocations then it will only need to close the dynamic library.
