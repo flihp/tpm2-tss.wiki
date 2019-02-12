@@ -70,7 +70,7 @@ TSS2_RC
 Tss2_Tcti_Util_Init (const char *name,
                      const char *conf,
                      size_t *size,
-                     TSS2_TCTI_CONTEXT **context);
+                     TSS2_TCTI_CONTEXT *context);
 ```
 In this form a NULL value passed as the `context` parameter will cause the function to use the underlying TCTI library to determine the context structure size and pass this back to the caller through `size`.
 
