@@ -44,3 +44,5 @@ Applications using the full set of TCTI features must currently implement the fo
 - TCTI library discovery
 - initialization function discovery
 - context allocation & initialization
+
+This creates not only duplicate effort (we already have 2 implementations) but could also create incompatibility in TCTI library discovery algorithms. We expect this to be most hazardous for OS vendors that may want to configure their TSS2 plumbing in a way that we haven't anticipated.
