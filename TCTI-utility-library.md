@@ -37,7 +37,7 @@ Tss2_Tcti_Util_MakeSticky (TSS2_TCTI_CONTEXT *context,
                            TPM2_HANDLE *handle,
                            uint8_t sticky);
 ```
-NOTE: The addition of `Util_' to the namespace is less than ideal. We cannot use the `Tss2_Tcti` namespace directly however as these identifiers are used for macros in `tss2_tcti.h`. I'm open to suggestions for alternative namespaces.
+NOTE: The addition of `Util_` to the namespace is less than ideal. We cannot use the `Tss2_Tcti` namespace directly however as these identifiers are used for macros in `tss2_tcti.h`. I'm open to suggestions for alternative namespaces.
 
 My current implementation of these functions are simple wrappers around the current TCTI function invocation macros. This includes the sanity tests on various parameters from the macros that the specification may want to require.
 
