@@ -38,3 +38,9 @@ Tss2_Tcti_Util_MakeSticky (TSS2_TCTI_CONTEXT *context,
                            uint8_t sticky);
 ```
 My current mmplementation of these functions are simple wrappers around the current TCTI function invocation macros. This includes the sanity tests on various parameters from the macros that the specification may want to require.
+
+# Initialization
+Applications using the full set of TCTI features must currently implement the following in order to instantiate a TCTI context:
+- TCTI library discovery
+- initialization function discovery
+- context allocation & initialization
