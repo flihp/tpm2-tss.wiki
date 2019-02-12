@@ -37,4 +37,4 @@ Tss2_Tcti_Util_MakeSticky (TSS2_TCTI_CONTEXT *context,
                            TPM2_HANDLE *handle,
                            uint8_t sticky);
 ```
-Implementations of these functions will likely be simple wrappers around the current TCTI macros. The specification may want to require these functions include the checks from the macros.
+My current mmplementation of these functions are simple wrappers around the current TCTI function invocation macros. This includes the sanity tests on various parameters from the macros that the specification may want to require.
