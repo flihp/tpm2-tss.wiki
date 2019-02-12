@@ -50,4 +50,17 @@ This creates not only duplicate effort (we already have 2 implementations) but c
 
 The two tasks above can be automated in part or as a single function. The two options presented below are the most logical possibilities. The first includes both the discovery and the context allocation in a single function. The later omits the allocation and presents a context size discovery mechanism built on top of the underlying TCTI. We'll discuss the pros / cons of each approach.
 
-## one call
+## One Call / Library Allocated
+```
+TSS2_RC
+Tss2_Tcti_Util_Init (const char *name,
+                     const char *conf,
+                     TSS2_TCTI_CONTEXT **context);
+```
+By providing a single function that wraps all details of TCTI discovery, instantiation and initialization we provide the most simple interface possible. This function takes the name of the TCTI, a configuration string, and a reference to a reference to a `TSS2_TCTI_CONTEXT` structure.
+### Parameters
+- name: The name of the TCTI library. The resolution from `name` to library file follows the same rules as the underlying dynamic linker (dlopen on Linux, LoadLibrary on Windows) with one additional rule: A short name may be provided. It must be a substring of the recommended naming of TCTI libraries matching the pattern `libtss2-tcti-<name>.SO`.
+- conf: The configuration string passed to the TCTI initialization function.
+- context: A `TSS2_TCTI_CONTEXT**` used to pass reference to allocated context back to the caller.
+
+## Two Call / Caller Allocated
