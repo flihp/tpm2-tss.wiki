@@ -83,15 +83,11 @@ void Tss2_Tcti_Util_Finalize (TSS2_TCTI_CONTEXT *context);
 ```
 
 ## Two Call / Caller Allocated
-In the case where `Tss2_Tcti_Util_Init` *does not* allocate memory for the created context, this new `Finalize` function will only be required to cleanup after the `Tss2_Tcti_Util_Init` function. The caller will be responsible for:
-1. finalizing the underlying TCTI
-2. deallocating the TCIT context
-
+In the case where `Tss2_Tcti_Util_Init` *does not* allocate memory for the created context, this new `Finalize` function needs only to clean up after the `Tss2_Tcti_Util_Init` function. There is nothing preventing us from requiring this function also call the `finalize` function from the TCTI instance as well (I see no down side). If we do this we will save the caller an additional function call. They must still however deallocate the associated context:
 ```
 Tss2_Tcti_Util_Finalize (ctx);
-Tss2_Tcti_Finalize (ctx);
 free (ctx);
 ```
 
 ## One Call / Library Allocated
-If Init does allocations for the TCTI context, then `Finalize` must deallocate this memory *and* cleanup after `Tss2_Tcti_Util_Init`. Additionally this function must call the associated `finalize` function from the TCTI *before* deallocating the context. The caller will be responsible only for calling the `Tss2_Tcti_Util_Finalize` function only in this case.
+If Init does allocations for the TCTI context, then `Finalize` must deallocate this memory *and* cleanup after `Tss2_Tcti_Util_Init`. Additionally this function must call the associated `finalize` function from the TCTI *before* deallocating the context. The caller will be responsible only for calling the `Tss2_Tcti_Util_Finalize` function in this case.
