@@ -74,5 +74,24 @@ Tss2_Tcti_Util_Init (const char *name,
 ```
 In this form a NULL value passed as the `context` parameter will cause the function to use the underlying TCTI library to determine the context structure size and pass this back to the caller through `size`.
 
-# Deallocation
-Required for either option. If Init does allocations, then Finalize function must deallocate memory and close dynamic library. If init does *not* do allocations then it will only need to close the dynamic library.
+# Finalization
+This new initialize function must be paired with a new `Finalize` function. This function is required as a mechanism to clean up any resources reserved or allocated by the `Init` function. This function is separate from the `finalize` function from a specific TCTI.
+
+## Prototype
+```
+void Tss2_Tcti_Util_Finalize (TSS2_TCTI_CONTEXT *context);
+```
+
+## Two Call / Caller Allocated
+In the case where `Tss2_Tcti_Util_Init` *does not* allocate memory for the created context, this new `Finalize` function will only be required to cleanup after the `Tss2_Tcti_Util_Init` function. The caller will be responsible for:
+1. finalizing the underlying TCTI
+2. deallocating the TCIT context
+
+```
+Tss2_Tcti_Util_Finalize (ctx);
+Tss2_Tcti_Finalize (ctx);
+free (ctx);
+```
+
+## One Call / Library Allocated
+If Init does allocations for the TCTI context, then `Finalize` must deallocate this memory *and* cleanup after `Tss2_Tcti_Util_Init`. Additionally this function must call the associated `finalize` function from the TCTI *before* deallocating the context. The caller will be responsible only for calling the `Tss2_Tcti_Util_Finalize` function only in this case.
