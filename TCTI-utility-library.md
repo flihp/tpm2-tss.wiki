@@ -1,3 +1,5 @@
+**NOTE**: this page has been migrated to the tpm2-software repo: https://github.com/tpm2-software/tpm2-tss/wiki/TCTI-loader-library
+
 This is a proposal to add to the core TCTI specification:
 - Function symbols for TCTI functions (useful for FFI bindings)
 - A function to automate loading and initialization of available TCTI libraries from name / config strings
